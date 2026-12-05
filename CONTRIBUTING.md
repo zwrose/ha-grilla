@@ -14,7 +14,8 @@ version):
 git clone https://github.com/zwrose/ha-grilla.git
 cd ha-grilla
 python3.14 -m venv .venv
-.venv/bin/pip install homeassistant pytest pytest-homeassistant-custom-component ruff pyright
+# The test plugin installs the Home Assistant and pytest versions it supports.
+.venv/bin/pip install pytest-homeassistant-custom-component ruff pyright
 .venv/bin/pip install aiogrilla   # or an editable checkout of a local aiogrilla
 ```
 
