@@ -87,7 +87,8 @@ version.
 
 ```bash
 python3.14 -m venv .venv
-.venv/bin/pip install homeassistant pytest pytest-homeassistant-custom-component ruff pyright aiogrilla
+# The test plugin installs the Home Assistant and pytest versions it supports.
+.venv/bin/pip install pytest-homeassistant-custom-component ruff pyright aiogrilla
 # (to co-develop the library too, install it editable instead: pip install -e /path/to/aiogrilla)
 ```
 

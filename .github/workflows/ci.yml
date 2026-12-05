@@ -31,8 +31,11 @@ jobs:
           # Current Home Assistant needs Python 3.14; on an older Python pip quietly
           # installs an old Home Assistant, and the tests miss its newer deprecations.
           python-version: "3.14"
+      # The test plugin pins the exact Home Assistant and pytest it supports, so they are not
+      # listed here: asking for both makes pip keep the newest Home Assistant and quietly fall
+      # back to a years-old plugin. The floor turns that fallback into an install error.
       # aiogrilla is the pinned library dependency (kept in sync with manifest.json).
-      - run: pip install homeassistant pytest pytest-homeassistant-custom-component ruff pyright "aiogrilla>=0.2.4"
+      - run: pip install "pytest-homeassistant-custom-component>=0.13.375" ruff pyright "aiogrilla>=0.2.4"
       - run: ruff check .
       - run: ruff format --check .
       - run: pyright
