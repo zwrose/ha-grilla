@@ -35,7 +35,7 @@ jobs:
       # listed here: asking for both makes pip keep the newest Home Assistant and quietly fall
       # back to a years-old plugin. The floor turns that fallback into an install error.
       # aiogrilla is the pinned library dependency (kept in sync with manifest.json).
-      - run: pip install "pytest-homeassistant-custom-component>=0.13.375" ruff pyright "aiogrilla>=0.2.4"
+      - run: pip install "pytest-homeassistant-custom-component>=0.13.375" ruff pyright "aiogrilla>=0.3.0"
       - run: ruff check .
       - run: ruff format --check .
       - run: pyright
