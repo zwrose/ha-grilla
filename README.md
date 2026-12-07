@@ -66,9 +66,9 @@ So far this integration has been verified against **two grills**:
 | Grilla Silverbac 2.0 XL Built-In | Alpha Connect 2.0 | 1.0.70 |
 | Grilla Silverbac (original) | Alpha Connect | 1.0.8 |
 
-The original Silverbac currently sends data only while the Grilla app is open on a
-phone. Keeping it reporting without the app is being worked on in
-[aiogrilla#37](https://github.com/zwrose/aiogrilla/pull/37).
+The original Silverbac sends data only while a client is sending it heartbeats, as the
+Grilla app does while it is open. To keep it reporting without the app, turn on
+**Send client heartbeat** (see [Options](#options)).
 
 Grilla's other connected grills use the same Alpha Connect cloud service, so they
 **should** work too — but that hasn't been confirmed. **If you own a different
@@ -112,6 +112,11 @@ After setup, each grill's displayed model name can be customised:
 
 You can override the model name shown in the device registry for each grill (useful
 when aiogrilla cannot resolve the model code reported by the hardware).
+
+**Send client heartbeat** (off by default) makes the integration send the same
+heartbeat the Grilla app sends while it's open. Turn it on for grills with an original
+controller, such as the first Silverbac, which stop reporting when no app is open.
+Leave it off for other grills.
 
 ## Read-only scope
 
