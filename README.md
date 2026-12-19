@@ -135,10 +135,12 @@ See [SECURITY.md](SECURITY.md) for vulnerability reporting and sensitive-data gu
 
 ## Troubleshooting
 
-**Grilla fails to load with `cannot import name ... from 'awscrt...'`.** This can
-happen on the first start after you update Grilla or recreate the Home Assistant
-container: a newer `awscrt` is installed while another integration still has the
-old one loaded. Restart Home Assistant once more and it loads normally.
+**Home Assistant asks you to restart to finish updating Grilla.** This can happen on
+the first start after you update Grilla or recreate the Home Assistant container: a
+newer `awscrt` is installed while another integration still has the old one loaded,
+so Grilla can't connect to your grill. Restart Home Assistant once more and Grilla
+connects normally. (Grilla 0.3.0 and earlier show this as a failure to load, with
+`cannot import name ... from 'awscrt...'` in the log. The fix is the same.)
 
 Enable debug logging by adding the following to your `configuration.yaml`:
 

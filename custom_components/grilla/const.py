@@ -11,6 +11,9 @@ CONF_MODELS = "models"  # options: {grill_id: friendly_model_name}
 # options: send the app's client heartbeat (original controllers stop reporting without it)
 CONF_HEARTBEAT = "heartbeat"
 
+# Repair issue: aiogrilla's AWS IoT libraries failed to import (stale awscrt in memory).
+ISSUE_RESTART_REQUIRED = "restart_required"
+
 # Controller codes (casefolded) of models with a single meat-probe port. The Grilla app
 # shows probe 2 only for models with a "three-readings" dashboard card: silverbacxl,
 # silverbac20, chimp20 and mammoth. Pie-Ro and Kong use other cards, so no probe 2.

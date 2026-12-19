@@ -5,12 +5,18 @@ from __future__ import annotations
 import asyncio
 import logging
 
-from aiogrilla import GrillaAuthError, GrillaClient, GrillaConnectionError
+from aiogrilla import (
+    GrillaAuthError,
+    GrillaClient,
+    GrillaConnectionError,
+    GrillaDependencyError,
+)
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .const import CONF_HEARTBEAT, CONF_REFRESH_TOKEN, PLATFORMS
+from .const import CONF_HEARTBEAT, CONF_REFRESH_TOKEN, DOMAIN, ISSUE_RESTART_REQUIRED, PLATFORMS
 from .coordinator import GrillaCoordinator
 from .models import GrillaConfigEntry, GrillaRuntimeData
 
@@ -79,14 +85,27 @@ async def _async_open_stream(
     The entities already exist (showing unavailable); they flip to available and fill with
     telemetry once the stream is up. Auth validity was confirmed by async_get_grills in
     setup, so a failure here is treated as transient (retry with backoff) unless it is an
-    auth error, which starts a reauth flow.
+    auth error, which starts a reauth flow, or a dependency error, which needs a restart.
     """
     while True:
         try:
             await client.async_connect(hass.loop)
-            return
         except GrillaAuthError:
             entry.async_start_reauth(hass)
+            return
+        except GrillaDependencyError as exc:
+            # awscrt was upgraded on disk while an older copy is loaded; only a restart
+            # fixes that, so stop retrying and ask the user to restart.
+            _LOGGER.error("Grilla can't connect until Home Assistant restarts: %s", exc)
+            ir.async_create_issue(
+                hass,
+                DOMAIN,
+                ISSUE_RESTART_REQUIRED,
+                is_fixable=False,
+                is_persistent=False,
+                severity=ir.IssueSeverity.ERROR,
+                translation_key=ISSUE_RESTART_REQUIRED,
+            )
             return
         except asyncio.CancelledError:
             raise
@@ -95,6 +114,9 @@ async def _async_open_stream(
                 "Grilla stream connect failed, retrying in %.0fs: %s", _CONNECT_RETRY_DELAY_S, exc
             )
             await asyncio.sleep(_CONNECT_RETRY_DELAY_S)
+        else:
+            ir.async_delete_issue(hass, DOMAIN, ISSUE_RESTART_REQUIRED)
+            return
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: GrillaConfigEntry) -> bool:

@@ -95,5 +95,11 @@
     "event": {
       "alarm": { "name": "Alarm" }
     }
+  },
+  "issues": {
+    "restart_required": {
+      "title": "Restart Home Assistant to finish updating Grilla",
+      "description": "Grilla can't connect to your grill because a library it needs was updated while Home Assistant was running, and the old version is still in use. This can happen on the first start after you update Grilla or recreate the Home Assistant container. Restart Home Assistant to load the new version."
+    }
   }
 }
