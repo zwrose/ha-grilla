@@ -135,6 +135,11 @@ See [SECURITY.md](SECURITY.md) for vulnerability reporting and sensitive-data gu
 
 ## Troubleshooting
 
+**Grilla fails to load with `cannot import name ... from 'awscrt...'`.** This can
+happen on the first start after you update Grilla or recreate the Home Assistant
+container: a newer `awscrt` is installed while another integration still has the
+old one loaded. Restart Home Assistant once more and it loads normally.
+
 Enable debug logging by adding the following to your `configuration.yaml`:
 
 ```yaml
