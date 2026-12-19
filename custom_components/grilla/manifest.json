@@ -18,7 +18,7 @@
     "botocore"
   ],
   "requirements": [
-    "aiogrilla>=0.3.0"
+    "aiogrilla>=0.3.1"
   ],
   "version": "0.3.0"
 }

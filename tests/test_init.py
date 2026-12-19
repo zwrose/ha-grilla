@@ -2,9 +2,10 @@
 
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from aiogrilla import Grill, GrillaAuthError, GrillaConnectionError
+from aiogrilla import Grill, GrillaAuthError, GrillaConnectionError, GrillaDependencyError
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import issue_registry as ir
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.grilla.const import (
@@ -12,6 +13,7 @@ from custom_components.grilla.const import (
     CONF_HEARTBEAT,
     CONF_REFRESH_TOKEN,
     DOMAIN,
+    ISSUE_RESTART_REQUIRED,
 )
 
 
@@ -91,6 +93,49 @@ async def test_setup_loads_with_entities_despite_stream_connect_failure(hass):
         # Unload closes the session (no leak) and cancels the retrying background task.
         assert await hass.config_entries.async_unload(entry.entry_id)
     client.async_disconnect.assert_awaited_once()
+
+
+async def test_dependency_error_raises_restart_repair_and_stops_retrying(hass):
+    """A stale awscrt in memory can't be fixed by retrying: ask for a restart instead."""
+    entry = MockConfigEntry(
+        domain=DOMAIN, data={CONF_REFRESH_TOKEN: "RE", CONF_EMAIL: "e@x"}, unique_id="sub"
+    )
+    entry.add_to_hass(hass)
+    client = _mock_client()
+    client.async_connect = AsyncMock(side_effect=GrillaDependencyError("stale awscrt"))
+    with (
+        patch("custom_components.grilla.GrillaClient", return_value=client),
+        patch("custom_components.grilla._CONNECT_RETRY_DELAY_S", 0),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    client.async_connect.assert_awaited_once()
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, ISSUE_RESTART_REQUIRED)
+    assert issue is not None
+    assert issue.severity is ir.IssueSeverity.ERROR
+    assert not issue.is_fixable
+
+
+async def test_successful_connect_clears_restart_repair(hass):
+    entry = MockConfigEntry(
+        domain=DOMAIN, data={CONF_REFRESH_TOKEN: "RE", CONF_EMAIL: "e@x"}, unique_id="sub"
+    )
+    entry.add_to_hass(hass)
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        ISSUE_RESTART_REQUIRED,
+        is_fixable=False,
+        severity=ir.IssueSeverity.ERROR,
+        translation_key=ISSUE_RESTART_REQUIRED,
+    )
+    client = _mock_client()
+    with patch("custom_components.grilla.GrillaClient", return_value=client):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    client.async_connect.assert_awaited_once_with(hass.loop)
+    assert ir.async_get(hass).async_get_issue(DOMAIN, ISSUE_RESTART_REQUIRED) is None
 
 
 async def test_auth_failed_callback_starts_reauth(hass):
