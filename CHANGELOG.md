@@ -8,6 +8,13 @@ From the first release onward, this file is maintained automatically by
 [Conventional Commits](https://www.conventionalcommits.org/) — please do not edit
 released sections by hand.
 
+## [0.3.1](https://github.com/zwrose/ha-grilla/compare/v0.3.0...v0.3.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* ask for a restart when awscrt is stale after an update ([#53](https://github.com/zwrose/ha-grilla/issues/53)) ([d90999f](https://github.com/zwrose/ha-grilla/commit/d90999f5fa6cfe41ea30611c42bba5039f86839d)), closes [#51](https://github.com/zwrose/ha-grilla/issues/51)
+
 ## [0.3.0](https://github.com/zwrose/ha-grilla/compare/v0.2.6...v0.3.0) (2026-12-19)
 
 
