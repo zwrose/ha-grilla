@@ -35,7 +35,10 @@ jobs:
       # listed here: asking for both makes pip keep the newest Home Assistant and quietly fall
       # back to a years-old plugin. The floor turns that fallback into an install error.
       # aiogrilla is the pinned library dependency (kept in sync with manifest.json).
-      - run: pip install "pytest-homeassistant-custom-component>=0.13.375" ruff pyright "aiogrilla>=0.3.1"
+      # habluetooth 10 removed a function the test plugin patches, so every test errors at
+      # setup. Drop the cap once the plugin pins habluetooth itself:
+      # https://github.com/MatthewFlamm/pytest-homeassistant-custom-component/pull/264
+      - run: pip install "pytest-homeassistant-custom-component>=0.13.375" "habluetooth<10" ruff pyright "aiogrilla>=0.3.1"
       - run: ruff check .
       - run: ruff format --check .
       - run: pyright
