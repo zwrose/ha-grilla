@@ -15,7 +15,7 @@ git clone https://github.com/zwrose/ha-grilla.git
 cd ha-grilla
 python3.14 -m venv .venv
 # The test plugin installs the Home Assistant and pytest versions it supports.
-.venv/bin/pip install pytest-homeassistant-custom-component ruff pyright
+.venv/bin/pip install pytest-homeassistant-custom-component "habluetooth<10" ruff pyright
 .venv/bin/pip install aiogrilla   # or an editable checkout of a local aiogrilla
 ```
 
